@@ -4,6 +4,7 @@ import { prisma } from "@cultivated-crm/db";
 import { apiHandler, requirePermission } from "@/lib/api-utils";
 import { scopeWhere } from "@/lib/authorization";
 import { z } from "zod";
+import { notifyTeamMembers } from "@/lib/notify-team";
 
 export const runtime = "nodejs";
 
@@ -129,6 +130,18 @@ export const POST = apiHandler(async (req: NextRequest) => {
       },
     },
     include: sessionInclude,
+  });
+
+  // ── Notify teammates ──────────────────────────────────────
+  await notifyTeamMembers({
+    actorId: user.id,
+    teamId: session.teamId,
+    excludeUserIds: [user.id],
+    title: "New pipeline workshop started",
+    body: `${user.name ?? "A teammate"} started a workshop: "${session.name}"`,
+    type: "workshop_created",
+    entityType: "pipeline_session",
+    entityId: session.id,
   });
 
   return NextResponse.json(session, { status: 201 });

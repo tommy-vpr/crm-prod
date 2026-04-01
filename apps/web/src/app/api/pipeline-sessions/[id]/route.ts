@@ -4,6 +4,7 @@ import { prisma } from "@cultivated-crm/db";
 import { apiHandler, requirePermission, requireUser } from "@/lib/api-utils";
 import { z } from "zod";
 import { publishWorkshopEvent } from "./_workshop-events";
+import { notifyTeamMembers } from "@/lib/notify-team";
 
 export const runtime = "nodejs";
 
@@ -155,6 +156,18 @@ export const POST = apiHandler(
     publishWorkshopEvent(id, "session.finalized", {
       pipelineId: pipeline.id,
       userId: user.id,
+    });
+
+    // ── Notify teammates ──────────────────────────────────────
+    await notifyTeamMembers({
+      actorId: user.id,
+      teamId: session.teamId,
+      excludeUserIds: [user.id],
+      title: "Pipeline workshop finalized",
+      body: `${user.name ?? "A teammate"} finalized the workshop "${session.name}" into a live pipeline`,
+      type: "workshop_finalized",
+      entityType: "pipeline_session",
+      entityId: id,
     });
 
     return NextResponse.json({ pipeline, sessionId: id });

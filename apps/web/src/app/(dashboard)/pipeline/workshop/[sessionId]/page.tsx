@@ -1117,7 +1117,7 @@ export default function WorkshopPage() {
       <div className="flex items-center justify-between border-b bg-white px-6 py-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
-            onClick={() => router.push("/pipeline")}
+            onClick={() => router.push("/pipeline/workshop")}
             className="text-slate-400 hover:text-slate-600 transition-colors flex-shrink-0"
           >
             <svg
